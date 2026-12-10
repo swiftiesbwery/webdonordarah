@@ -3,12 +3,16 @@
 Dokumentasi lengkap (analisis, ERD, aturan bisnis, bukti uji): lihat README utama proyek.
 
 ```bash
-cp .env.example .env      # isi DATABASE_URL (PostgreSQL lokal / Neon) dan JWT_SECRET
+# Dari root proyek, deploy Neon untuk mengisi .env.local
+neon deploy
+cd backend
 npm install
-npx prisma migrate dev    # buat tabel
-npx prisma db seed        # data awal
+npm run db:deploy         # buat tabel di Neon (memakai URL unpooled untuk migrasi)
+npm run db:seed           # data awal
 npm run dev               # http://localhost:3000/api
 npm run test:api          # uji skenario (server harus berjalan, data baru di-seed)
 ```
+
+API membaca `DATABASE_URL` Neon yang pooled dari `.env.local` di root proyek. `prisma.config.js` memakai `DATABASE_URL_UNPOOLED` untuk migrasi jika tersedia.
 
 Akun demo: `dewi@darahkita.test` / `password123`
