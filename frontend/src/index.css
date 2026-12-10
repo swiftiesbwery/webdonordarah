@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@import "@fontsource-variable/montserrat";
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Montserrat Variable", "Poppins", ui-sans-serif, sans-serif;
+
+  /* Palet merah darah (diambil dari mockup) */
+  --color-darah-50: #fdf3f4;
+  --color-darah-100: #fbe5e7;
+  --color-darah-200: #f5c8cd;
+  --color-darah-300: #ec9ea7;
+  --color-darah-400: #e0697a;
+  --color-darah-500: #d23c50;
+  --color-darah-600: #b81f33;
+  --color-darah-700: #9c1729;
+  --color-darah-800: #821424;
+  --color-darah-900: #6c1220;
+  --color-latar: #fbf7f7;
+  --color-tinta: #1f1a1b;
+}
+
+body {
+  @apply bg-latar text-tinta antialiased;
+}
+
+/* Semua judul heading memakai Montserrat */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+}
+
+/* Kartu putih standar */
+@utility kartu {
+  @apply rounded-2xl border border-darah-100/70 bg-white shadow-[0_1px_2px_rgba(120,20,30,0.04),0_8px_24px_-12px_rgba(120,20,30,0.12)];
+}
+
+@utility input-dasar {
+  @apply w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-[15px] text-tinta outline-none transition placeholder:text-stone-400 focus:border-darah-500 focus:ring-4 focus:ring-darah-100;
+}
+
+@utility tombol-utama {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-linear-to-b from-darah-600 to-darah-700 px-5 py-2.5 font-semibold text-white shadow-[0_6px_16px_-6px_rgba(184,31,51,0.6)] transition hover:from-darah-700 hover:to-darah-800 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility tombol-garis {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border-[1.5px] border-darah-600 bg-white px-5 py-2.5 font-semibold text-darah-700 transition hover:bg-darah-50 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility tombol-hantu {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 font-medium text-stone-600 transition hover:bg-stone-100;
+}
+
+/* ---------- Hero beranda: efek timbul & melayang ---------- */
+
+/* Judul: huruf menonjol seperti ditebalkan ke arah penonton */
+@utility judul-timbul {
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(90, 6, 4, 0.55), 0 10px 18px rgba(40, 0, 0, 0.35);
+}
+@utility judul-timbul-kecil {
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(90, 6, 4, 0.5), 0 6px 10px rgba(40, 0, 0, 0.3);
+}
+@utility text-shadow-timbul {
+  text-shadow: 0 2px 0 rgba(90, 6, 4, 0.7), 0 8px 12px rgba(40, 0, 0, 0.4);
+}
+
+@utility tombol-timbul {
+  @apply inline-flex items-center justify-center rounded-xl px-6 py-3 font-semibold transition duration-200;
+  box-shadow: 0 5px 0 rgba(70, 4, 3, 0.55), 0 18px 22px -8px rgba(40, 0, 0, 0.55);
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 0 rgba(70, 4, 3, 0.55), 0 26px 28px -8px rgba(40, 0, 0, 0.6);
+  }
+  &:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(70, 4, 3, 0.55), 0 8px 12px -6px rgba(40, 0, 0, 0.5);
+  }
+}
+
+
+/* Kartu putih yang timbul: tepi bawah tebal + bayangan jatuh, terangkat saat disentuh kursor */
+@utility kartu-timbul {
+  @apply rounded-3xl bg-white transition duration-300;
+  box-shadow: 0 6px 0 rgba(130, 20, 36, 0.28), 0 24px 30px -12px rgba(110, 15, 27, 0.4);
+  &:hover {
+    translate: 0 -8px;
+    box-shadow: 0 10px 0 rgba(130, 20, 36, 0.3), 0 38px 40px -14px rgba(110, 15, 27, 0.5);
+  }
+}
+
+/* Ilustrasi: tepi bawah tebal + bayangan jatuh, melebar saat kelompoknya disentuh kursor */
+.timbul {
+  filter: drop-shadow(0 3px 0 rgba(86, 6, 4, 0.55)) drop-shadow(0 16px 16px rgba(44, 0, 0, 0.42));
+  transition: filter 0.4s ease;
+}
+.kelompok[data-hover='1'] .timbul {
+  filter: drop-shadow(0 6px 0 rgba(86, 6, 4, 0.6)) drop-shadow(0 34px 28px rgba(44, 0, 0, 0.52));
+}
+
+@keyframes melayang {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(calc(var(--amp, 10px) * -1)); }
+}
+@keyframes ayun-kantong {
+  0%, 100% { transform: rotate(-1.1deg); }
+  50% { transform: rotate(1.3deg); }
+}
+@keyframes ayun-lengan {
+  0%, 100% { transform: rotate(0.7deg); }
+  50% { transform: rotate(-0.8deg); }
+}
+@keyframes kedip {
+  0%, 100% { opacity: 0.2; transform: translate(0, 0); }
+  50% { opacity: 1; transform: translate(var(--kx, 0), var(--ky, 0)); }
+}
+@keyframes denyut {
+  0%, 100% { transform: scale(1); }
+  14% { transform: scale(1.05); }
+  28% { transform: scale(1); }
+  42% { transform: scale(1.035); }
+  70% { transform: scale(1); }
+}
+
+.melayang { animation: melayang 8s ease-in-out infinite; will-change: transform; }
+.ayun-kantong { animation: ayun-kantong 6s ease-in-out infinite; }
+.ayun-lengan { animation: ayun-lengan 7s ease-in-out infinite; }
+.kedip { animation: kedip 2.6s ease-in-out infinite; transform-box: fill-box; }
+.denyut { animation: denyut 2.4s ease-in-out infinite; transform-origin: 50% 24%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .melayang, .ayun-kantong, .ayun-lengan, .kedip, .denyut { animation: none; }
+  .kedip { opacity: 0.9; }
+}
