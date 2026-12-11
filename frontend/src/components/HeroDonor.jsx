@@ -139,7 +139,7 @@ export default function HeroDonor({ stok }) {
     <section
       ref={rootRef}
       aria-label="DarahKita"
-      className="relative isolate flex min-h-svh w-full flex-col overflow-hidden bg-[#a8110a] text-white xl:block xl:h-[max(100svh,clamp(960px,82vw,1400px))]"
+      className="relative isolate flex min-h-svh w-full flex-col overflow-hidden bg-[#70100f] text-white xl:block xl:h-[max(100svh,clamp(960px,82vw,1400px))]"
     >
       {/* Latar: gugus sel darah (dari PDF) pada empat kedalaman */}
       {SEL.map((c, i) => (
@@ -157,12 +157,12 @@ export default function HeroDonor({ stok }) {
       {/* Latar: gumpalan merah muda yang ikut melayang */}
       <div data-depth="20" className="pointer-events-none absolute -top-8 -right-24 -z-10 w-[62%] max-w-[760px] xl:top-[-2%] xl:right-[-6%] xl:w-[46%]">
         <svg viewBox="0 0 420 260" aria-hidden="true" className="melayang w-full" style={{ '--amp': '14px', animationDuration: '10s' }}>
-          <path d={BLOB} fill="#d83c3d" opacity="0.5" />
+          <path d={BLOB} fill="#9a2a28" opacity="0.5" />
         </svg>
       </div>
       <div data-depth="30" className="pointer-events-none absolute bottom-[8%] -left-24 -z-10 hidden w-[34%] xl:block">
         <svg viewBox="0 0 420 260" aria-hidden="true" className="melayang w-full" style={{ '--amp': '16px', animationDuration: '12s', animationDelay: '-5s', rotate: '165deg' }}>
-          <path d={BLOB} fill="#d83c3d" opacity="0.32" />
+          <path d={BLOB} fill="#9a2a28" opacity="0.32" />
         </svg>
       </div>
 
