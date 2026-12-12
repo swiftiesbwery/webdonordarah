@@ -12,6 +12,7 @@ import StokKantong from './pages/StokKantong.jsx'
 import PendonorList from './pages/PendonorList.jsx'
 import PendonorFormPage from './pages/PendonorFormPage.jsx'
 import CatatDonasi from './pages/CatatDonasi.jsx'
+import SyaratDonor from './pages/SyaratDonor.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/" element={<Beranda />} />
         <Route path="/ajukan" element={<AjukanPublik />} />
       </Route>
+      <Route path="/syarat-donor" element={<SyaratDonor />} />
       <Route path="/masuk" element={<Masuk />} />
 
       {/* Halaman petugas (wajib login) */}
