@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
-import armSrc from '../assets/hero/arm.webp'
-import bagSrc from '../assets/hero/bag.webp'
-import kilauHatiSrc from '../assets/hero/kilau-hati.webp'
+import armSrc from '../assets/hero/arm.svg'
+import bagSrc from '../assets/hero/bag.svg'
+import kilauHatiSrc from '../assets/hero/kilau-hati.svg'
 import selSrc from '../assets/hero/sel.webp'
 
 /**
@@ -12,19 +12,22 @@ import selSrc from '../assets/hero/sel.webp'
  * jadi sambungannya tidak pernah terputus.
  */
 
-// Titik sambungan selang pada kanvas ilustrasi 439 x 643 (pusat putaran lengan & kantong)
-const PIVOT = '47.2% 38.9%'
+// Titik sambungan selang pada kanvas ilustrasi 1280 x 1600 (pusat putaran lengan & kantong)
+const PIVOT = '54.4% 42.1%'
 
-// Garis kilau di sekitar kantong: [x1, y1, x2, y2] pada kanvas 439 x 643
+// Pusat kilau di sekitar hati (untuk animasi denyut) pada kanvas 1280 x 1600
+const PUSAT_KILAU_HATI = '60.7% 19.6%'
+
+// Garis kilau di sekitar kantong: [x1, y1, x2, y2] pada kanvas 1280 x 1600.
+// Tiga garis di sudut kiri atas dan tiga di sudut kanan atas, simetris terhadap kantong.
+// (x1, y1) = ujung dekat kantong, (x2, y2) = ujung luar -> saat berkedip garis bergerak keluar.
 const KILAU = [
-  [66, 279, 88, 303],
-  [66, 299, 82, 311],
-  [111, 256, 123, 281],
-  [105, 270, 116, 287],
-  [125, 266, 130, 280],
-  [233, 305, 250, 293],
-  [235, 311, 253, 302],
-  [240, 315, 275, 303],
+  [470, 650, 435, 615],
+  [500, 632, 477, 568],
+  [535, 627, 540, 578],
+  [834, 825, 884, 829],
+  [830, 789, 894, 767],
+  [811, 759, 847, 724],
 ]
 
 // Gugus sel darah (dari PDF) sebagai lapisan latar dengan kedalaman berbeda
@@ -103,11 +106,12 @@ export default function HeroDonor({ stok }) {
       target.x = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1))
       target.y = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1))
 
+      // posisi kursor relatif terhadap kanvas ilustrasi (0..1)
       const p = panggung.getBoundingClientRect()
       const u = (e.clientX - p.left) / p.width
       const v = (e.clientY - p.top) / p.height
-      const diBag = u > 0.08 && u < 0.72 && v > 0.42 && v <= 1.02
-      const diArm = (u > 0.58 && v < 0.55) || (u > 0.36 && u < 0.7 && v < 0.4)
+      const diBag = u > 0.2 && u < 0.7 && v > 0.43 && v <= 1.02
+      const diArm = (u > 0.72 && v < 0.55) || (u > 0.48 && u < 0.73 && v < 0.43)
       target.hb = diBag ? 1 : 0
       target.ha = diArm ? 1 : 0
       setHover(bag, diBag)
@@ -184,9 +188,9 @@ export default function HeroDonor({ stok }) {
           <Link to="/ajukan" className="tombol-timbul bg-white text-sm text-darah-700">
             Ajukan Permintaan
           </Link>
-          <a href="#syarat" className="tombol-timbul border-2 border-white/80 bg-darah-800/40 text-sm text-white">
+          <Link to="/syarat-donor" className="tombol-timbul border-2 border-white/80 bg-darah-800/40 text-sm text-white">
             Daftar Jadi Pendonor
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -208,18 +212,27 @@ export default function HeroDonor({ stok }) {
         </dl>
       </div>
 
-      {/* Panggung ilustrasi: lengan + selang di atas, kantong di tangan di bawah, menyambung saat di-scroll */}
+      {/* Panggung ilustrasi: lengan + selang di atas, kantong di tangan di bawah, menyambung saat di-scroll.
+          Panggung dimulai 64px di atas hero supaya ujung atas lengan tidak pernah terlihat terpotong
+          walau panggung melayang atau bergeser mengikuti kursor. */}
       <div
         data-lapis="panggung"
-        className="relative mt-4 mr-[-3%] mb-[-24px] ml-auto w-[min(96%,540px)] max-xl:[mask-image:linear-gradient(to_bottom,transparent,black_9%)] xl:absolute xl:top-[-24px] xl:right-[7%] xl:m-0 xl:h-[calc(100%+48px)] xl:w-auto"
-        style={{ aspectRatio: '439 / 643' }}
+        className="relative mt-4 mr-[-3%] mb-[-24px] ml-auto w-[min(96%,540px)] max-xl:[mask-image:linear-gradient(to_bottom,transparent,black_9%)] xl:absolute xl:top-[-64px] xl:right-[6%] xl:m-0 xl:h-[calc(100%+88px)] xl:w-auto"
+        style={{ aspectRatio: '1280 / 1600' }}
       >
         <div className="melayang absolute inset-0" style={{ '--amp': '9px', animationDuration: '7.5s' }}>
           {/* Lengan + selang hati (di bawah kantong supaya bayangan sambungan tidak menimpa konektor) */}
           <div data-lapis="arm" data-hover="0" className="kelompok absolute inset-0 z-[1]" style={{ transformOrigin: PIVOT, willChange: 'transform' }}>
             <div className="ayun-lengan absolute inset-0" style={{ transformOrigin: PIVOT }}>
               <img src={armSrc} alt="" aria-hidden="true" className="timbul absolute inset-0 size-full select-none" draggable="false" />
-              <img src={kilauHatiSrc} alt="" aria-hidden="true" className="denyut absolute inset-0 size-full select-none" draggable="false" />
+              <img
+                src={kilauHatiSrc}
+                alt=""
+                aria-hidden="true"
+                className="denyut absolute inset-0 size-full select-none"
+                style={{ transformOrigin: PUSAT_KILAU_HATI }}
+                draggable="false"
+              />
             </div>
           </div>
 
@@ -232,8 +245,8 @@ export default function HeroDonor({ stok }) {
                 className="timbul absolute inset-0 size-full select-none"
                 draggable="false"
               />
-              <svg viewBox="0 0 439 643" aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
-                <g stroke="#fff" strokeWidth="3.4" strokeLinecap="round">
+              <svg viewBox="0 0 1280 1600" aria-hidden="true" className="absolute inset-0 size-full overflow-visible">
+                <g stroke="#fff" strokeWidth="9" strokeLinecap="round">
                   {KILAU.map(([x1, y1, x2, y2], i) => {
                     const px = x2 - x1
                     const py = y2 - y1
@@ -243,7 +256,7 @@ export default function HeroDonor({ stok }) {
                         key={i}
                         className="kedip"
                         x1={x1} y1={y1} x2={x2} y2={y2}
-                        style={{ '--kx': `${(px / n) * 4}px`, '--ky': `${(py / n) * 4}px`, animationDelay: `${-i * 0.37}s` }}
+                        style={{ '--kx': `${(px / n) * 12}px`, '--ky': `${(py / n) * 12}px`, animationDelay: `${-i * 0.37}s` }}
                       />
                     )
                   })}
