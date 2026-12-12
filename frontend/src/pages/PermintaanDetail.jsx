@@ -4,7 +4,7 @@ import { api } from '../lib/api.js'
 import { formatTanggal, formatTanggalJam } from '../lib/format.js'
 import { STATUS_PERMINTAAN } from '../lib/status.js'
 import { useToast } from '../context/ToastContext.jsx'
-import Badge from '../components/Badge.jsx'
+import Badge, { UrgentBadge } from '../components/Badge.jsx'
 import BloodBag from '../components/BloodBag.jsx'
 import Field, { kelasInput } from '../components/Field.jsx'
 import Icon from '../components/Icon.jsx'
@@ -152,6 +152,7 @@ export default function PermintaanDetail() {
           <div className="flex items-center gap-4">
             <h1 className="text-3xl font-bold tracking-tight">{data.kode}</h1>
             <Badge status={data.status} className="px-4 py-1.5 text-sm" />
+            {data.urgent && <UrgentBadge className="px-4 py-1.5 text-sm" />}
           </div>
           <p className="text-stone-600">Diajukan {formatTanggalJam(data.createdAt)}</p>
         </div>

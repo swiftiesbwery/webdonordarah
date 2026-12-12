@@ -3,6 +3,7 @@ import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext.jsx'
 import Icon from '../components/Icon.jsx'
 import Logo from '../components/Logo.jsx'
+import NotifUrgent from '../components/NotifUrgent.jsx'
 import { inisial } from '../lib/format.js'
 
 const MENU = [
@@ -104,6 +105,7 @@ export default function AdminLayout() {
       <main className="mx-auto max-w-[1320px] px-4 py-6 sm:px-8 lg:py-8">
         <Outlet />
       </main>
+      <NotifUrgent />
       </div>
     </div>
   )

@@ -11,6 +11,7 @@ const KOSONG = {
   rumahSakitId: '',
   dibutuhkanSebelum: '',
   catatan: '',
+  urgent: false,
   detail: [{ golonganId: '', jumlah: 1 }],
 }
 
@@ -57,6 +58,7 @@ export default function PermintaanForm({ nilaiAwal, onSubmit, labelSubmit = 'Kir
     try {
       await onSubmit({
         ...form,
+        urgent: Boolean(form.urgent),
         rumahSakitId: form.rumahSakitId ? Number(form.rumahSakitId) : undefined,
         detail: form.detail.map((d) => ({ golonganId: d.golonganId ? Number(d.golonganId) : undefined, jumlah: d.jumlah })),
       })
@@ -107,9 +109,29 @@ export default function PermintaanForm({ nilaiAwal, onSubmit, labelSubmit = 'Kir
             />
           </Field>
         </div>
-        <Field label="Catatan (opsional)" error={errors.catatan}>
-          <textarea rows={2} className={kelasInput(errors.catatan)} value={form.catatan ?? ''} onChange={ubah('catatan')} placeholder="Misal: pasien operasi besok pagi" />
-        </Field>
+        <div className="grid gap-5 md:grid-cols-[minmax(0,300px)_1fr]">
+          <label
+            className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition ${
+              form.urgent ? 'border-darah-700 bg-darah-700 text-white' : 'border-darah-300 bg-darah-50 hover:border-darah-500'
+            }`}
+          >
+            <input
+              type="checkbox"
+              className="mt-1 size-5 shrink-0 accent-white"
+              checked={Boolean(form.urgent)}
+              onChange={(e) => setForm({ ...form, urgent: e.target.checked })}
+            />
+            <span>
+              <span className="block text-lg leading-tight font-bold">Urgent</span>
+              <span className={`mt-1 block text-[13px] leading-snug ${form.urgent ? 'text-white/90' : 'text-stone-600'}`}>
+                Darurat: darah dibutuhkan hari ini atau besok (H-0 sampai H-1). Permintaan didahulukan di antrian petugas.
+              </span>
+            </span>
+          </label>
+          <Field label="Catatan (opsional)" error={errors.catatan}>
+            <textarea rows={3} className={kelasInput(errors.catatan)} value={form.catatan ?? ''} onChange={ubah('catatan')} placeholder="Misal: pasien operasi besok pagi" />
+          </Field>
+        </div>
       </section>
 
       <section className="kartu space-y-4 p-6">

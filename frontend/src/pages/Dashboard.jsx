@@ -4,7 +4,7 @@ import { api } from '../lib/api.js'
 import { formatJam, formatTanggalPanjang, sapaan } from '../lib/format.js'
 import { STATUS_PERMINTAAN } from '../lib/status.js'
 import { useAuth } from '../context/AuthContext.jsx'
-import Badge, { GolonganChip } from '../components/Badge.jsx'
+import Badge, { GolonganChip, UrgentBadge } from '../components/Badge.jsx'
 import BloodBag from '../components/BloodBag.jsx'
 import DonutChart from '../components/DonutChart.jsx'
 import StatCard from '../components/StatCard.jsx'
@@ -122,8 +122,11 @@ export default function Dashboard() {
                 </thead>
                 <tbody>
                   {data.permintaanTerbaru.map((p) => (
-                    <tr key={p.id} onClick={() => navigate(`/permintaan/${p.id}`)} className="cursor-pointer border-b border-stone-100 last:border-0 hover:bg-darah-50/40">
-                      <td className="px-2 py-4 font-bold text-darah-700">{p.kode}</td>
+                    <tr key={p.id} onClick={() => navigate(`/permintaan/${p.id}`)} className={`cursor-pointer border-b border-stone-100 last:border-0 hover:bg-darah-50/40 ${p.urgent ? 'bg-darah-50/60' : ''}`}>
+                      <td className="px-2 py-4 font-bold text-darah-700">
+                        {p.kode}
+                        {p.urgent && <UrgentBadge className="mt-1 flex w-fit" />}
+                      </td>
                       <td className="px-2 py-4">{p.namaPemohon}</td>
                       <td className="px-2 py-4">
                         <div className="flex flex-wrap gap-1.5">

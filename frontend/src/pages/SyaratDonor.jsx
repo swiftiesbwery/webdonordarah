@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import selSrc from '../assets/hero/sel.webp'
+import NotifDonor from '../components/NotifDonor.jsx'
 
 // Syarat utama (sama dengan kotak "Ingin menjadi pendonor?" di homepage).
 // Usia & jeda donor sama dengan aturan backend (rules/konstanta.js)
@@ -80,6 +81,7 @@ export default function SyaratDonor() {
 
   return (
     <div ref={rootRef} className="relative isolate min-h-svh overflow-hidden bg-[#70100f] text-white">
+      <NotifDonor />
       {/* Latar: sel darah melayang */}
       {SEL.map((c, i) => (
         <div key={i} className={`pointer-events-none absolute -z-10 ${c.pos}`} style={{ opacity: c.opacity }}>

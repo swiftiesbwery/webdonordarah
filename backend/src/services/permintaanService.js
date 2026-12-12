@@ -4,7 +4,7 @@ import { AppError, notFound } from '../lib/errors.js'
 import { validate } from '../lib/validate.js'
 import { buatKode, idDariKode, PREFIX } from '../lib/kode.js'
 import { rentangBulan } from '../lib/tanggal.js'
-import { AKSI_PER_STATUS, LABEL_STATUS, SEMUA_STATUS, bolehPindah } from '../rules/statusPermintaan.js'
+import { AKSI_PER_STATUS, LABEL_STATUS, SEMUA_STATUS, STATUS_AKTIF, bolehPindah } from '../rules/statusPermintaan.js'
 import { stokPerGolongan, syaratKantongTersedia } from './stokService.js'
 
 // ---------------------------------------------------------------------
@@ -27,6 +27,7 @@ function bentukRingkas(p) {
     kontak: p.kontak,
     rumahSakit: p.rumahSakit,
     dibutuhkanSebelum: p.dibutuhkanSebelum,
+    urgent: p.urgent,
     status: p.status,
     statusLabel: LABEL_STATUS[p.status],
     createdAt: p.createdAt,
@@ -39,11 +40,13 @@ function bentukRingkas(p) {
 // DAFTAR: pencarian + filter + pengurutan + pagination
 // ---------------------------------------------------------------------
 
+// Permintaan urgent SELALU di urutan paling atas (prioritas), baru diurutkan sesuai pilihan.
+const DULUKAN_URGENT = { urgent: 'desc' } // true lebih dulu dari false
 const URUTAN = {
-  terbaru: [{ createdAt: 'desc' }, { id: 'desc' }],
-  terlama: [{ createdAt: 'asc' }, { id: 'asc' }],
-  dibutuhkan: [{ dibutuhkanSebelum: 'asc' }, { id: 'asc' }],
-  pemohon: [{ namaPemohon: 'asc' }, { id: 'asc' }],
+  terbaru: [DULUKAN_URGENT, { createdAt: 'desc' }, { id: 'desc' }],
+  terlama: [DULUKAN_URGENT, { createdAt: 'asc' }, { id: 'asc' }],
+  dibutuhkan: [DULUKAN_URGENT, { dibutuhkanSebelum: 'asc' }, { id: 'asc' }],
+  pemohon: [DULUKAN_URGENT, { namaPemohon: 'asc' }, { id: 'asc' }],
 }
 
 const daftarQuerySchema = z.object({
@@ -196,6 +199,7 @@ const dataInduk = (input) => ({
   rumahSakitId: input.rumahSakitId,
   dibutuhkanSebelum: input.dibutuhkanSebelum,
   catatan: input.catatan,
+  urgent: input.urgent,
 })
 
 export async function buatPermintaan(input, petugasId = null) {
@@ -379,4 +383,60 @@ export async function selesaikanPermintaan(id, petugasId) {
     })
   })
   return ambilPermintaan(id)
+}
+
+// ---------------------------------------------------------------------
+// PERINGATAN: stok untuk permintaan urgent yang masih aktif
+// ---------------------------------------------------------------------
+
+/**
+ * Fungsi murni (mudah diuji): menjumlahkan kebutuhan semua permintaan urgent aktif per golongan,
+ * lalu membandingkannya dengan stok.
+ *   KURANG  = stok < total kebutuhan urgent (tidak semua bisa dipenuhi)
+ *   MENIPIS = stok cukup, tetapi sisanya setelah semua urgent dipenuhi di bawah stok minimum golongan
+ */
+export function hitungPeringatanUrgent(permintaanUrgent, stok) {
+  const kebutuhan = new Map() // golonganId -> { total, permintaan: [{ id, kode, jumlah }] }
+  for (const p of permintaanUrgent) {
+    for (const d of p.detail) {
+      const k = kebutuhan.get(d.golonganId) ?? { total: 0, permintaan: [] }
+      k.total += d.jumlah
+      k.permintaan.push({ id: p.id, kode: buatKode(PREFIX.permintaan, p.id), jumlah: d.jumlah })
+      kebutuhan.set(d.golonganId, k)
+    }
+  }
+
+  const peringatan = []
+  for (const g of stok) {
+    const k = kebutuhan.get(g.id)
+    if (!k) continue
+    const sisa = g.stok - k.total
+    if (sisa >= g.stokMinimum) continue // masih aman
+    peringatan.push({
+      golonganId: g.id,
+      golongan: g.kode,
+      stok: g.stok,
+      stokMinimum: g.stokMinimum,
+      dibutuhkan: k.total,
+      kekurangan: Math.max(0, -sisa),
+      sisaSetelahDipenuhi: Math.max(0, sisa),
+      tingkat: sisa < 0 ? 'KURANG' : 'MENIPIS',
+      permintaan: k.permintaan,
+    })
+  }
+  // yang paling parah di atas
+  peringatan.sort((a, b) => (a.tingkat === b.tingkat ? b.kekurangan - a.kekurangan : a.tingkat === 'KURANG' ? -1 : 1))
+  return { jumlahUrgentAktif: permintaanUrgent.length, peringatan }
+}
+
+export async function peringatanUrgent() {
+  const [aktif, stok] = await Promise.all([
+    prisma.permintaan.findMany({
+      where: { urgent: true, status: { in: STATUS_AKTIF } },
+      include: { detail: true },
+      orderBy: { createdAt: 'asc' },
+    }),
+    stokPerGolongan(),
+  ])
+  return hitungPeringatanUrgent(aktif, stok)
 }

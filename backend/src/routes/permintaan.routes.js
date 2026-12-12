@@ -11,6 +11,12 @@ router.get('/', wajibLogin, async (req, res) => {
   res.json(await service.daftarPermintaan(req.query))
 })
 
+// GET /api/permintaan/peringatan-urgent -> stok yang kurang/menipis untuk permintaan urgent aktif
+// (harus ditaruh SEBELUM '/:id' supaya tidak dianggap sebagai id)
+router.get('/peringatan-urgent', wajibLogin, async (req, res) => {
+  res.json(await service.peringatanUrgent())
+})
+
 // GET /api/permintaan/:id
 router.get('/:id', wajibLogin, async (req, res) => {
   res.json(await service.ambilPermintaan(parseId(req.params.id)))

@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router'
 import { api } from '../lib/api.js'
 import { formatTanggal, opsiBulan } from '../lib/format.js'
 import { STATUS_PERMINTAAN, URUTAN_STATUS } from '../lib/status.js'
-import Badge, { GolonganChip } from '../components/Badge.jsx'
+import Badge, { GolonganChip, UrgentBadge } from '../components/Badge.jsx'
 import Icon from '../components/Icon.jsx'
 import Pagination from '../components/Pagination.jsx'
 import { ErrorAlert, Kosong, Loading } from '../components/StateViews.jsx'
@@ -167,8 +167,11 @@ export default function PermintaanList() {
               </thead>
               <tbody>
                 {hasil.data.map((p) => (
-                  <tr key={p.id} onClick={() => navigate(`/permintaan/${p.id}`)} className="cursor-pointer border-b border-stone-100 last:border-0 hover:bg-darah-50/40">
-                    <td className="px-2 py-4 font-bold text-darah-700">{p.kode}</td>
+                  <tr key={p.id} onClick={() => navigate(`/permintaan/${p.id}`)} className={`cursor-pointer border-b border-stone-100 last:border-0 hover:bg-darah-50/40 ${p.urgent ? 'bg-darah-50/60' : ''}`}>
+                    <td className="px-2 py-4 font-bold text-darah-700">
+                      {p.kode}
+                      {p.urgent && <UrgentBadge className="mt-1 flex w-fit" />}
+                    </td>
                     <td className="px-2 py-4">
                       <p>{p.namaPemohon}</p>
                       <p className="text-sm text-stone-500">{p.rumahSakit.nama}</p>

@@ -30,6 +30,7 @@ export default function PermintaanFormPage() {
           rumahSakitId: String(p.rumahSakit.id),
           dibutuhkanSebelum: keInputTanggal(p.dibutuhkanSebelum),
           catatan: p.catatan ?? '',
+          urgent: Boolean(p.urgent),
           detail: p.kebutuhan.map((k) => ({ golonganId: String(k.golonganId), jumlah: k.jumlah })),
         })
       })

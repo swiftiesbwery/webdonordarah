@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../lib/api.js'
 import PermintaanForm from '../components/PermintaanForm.jsx'
-import Badge, { GolonganChip } from '../components/Badge.jsx'
+import Badge, { GolonganChip, UrgentBadge } from '../components/Badge.jsx'
 import Icon from '../components/Icon.jsx'
 
 /** Formulir publik untuk rumah sakit / keluarga pasien (tanpa login) */
@@ -30,6 +30,7 @@ export default function AjukanPublik() {
               <GolonganChip key={k.golonganId} kode={k.golongan} jumlah={k.jumlah} />
             ))}
             <Badge status={hasil.status} />
+            {hasil.urgent && <UrgentBadge />}
           </div>
           <div className="mt-8 flex justify-center gap-3">
             <button onClick={() => setHasil(null)} className="tombol-garis">Ajukan lagi</button>
