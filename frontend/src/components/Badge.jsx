@@ -21,3 +21,12 @@ export function GolonganChip({ kode, jumlah }) {
     </span>
   )
 }
+
+/** Penanda permintaan urgent (didahulukan di antrian petugas) */
+export function UrgentBadge({ className = '' }) {
+  return (
+    <span className={`inline-flex items-center gap-1 rounded-full bg-darah-700 px-2.5 py-0.5 text-xs font-bold whitespace-nowrap text-white ${className}`}>
+      <span aria-hidden="true">!</span> Urgent
+    </span>
+  )
+}

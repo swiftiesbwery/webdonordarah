@@ -48,6 +48,8 @@ export const permintaanSchema = z
       message: 'Tanggal dibutuhkan tidak boleh di masa lalu',
     }),
     catatan: teksOpsional(),
+    // centang "Urgent" di formulir; tidak dikirim = bukan urgent
+    urgent: z.boolean({ error: 'Pilihan urgent tidak valid' }).default(false),
     detail: z
       .array(
         z.object({

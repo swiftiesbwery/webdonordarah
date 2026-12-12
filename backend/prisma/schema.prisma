@@ -128,6 +128,7 @@ model Permintaan {
   rumahSakitId      Int
   dibutuhkanSebelum DateTime           @db.Date
   catatan           String?
+  urgent            Boolean            @default(false) // true = didahulukan di antrian petugas
   status            StatusPermintaan   @default(DIAJUKAN)
   alasanTolak       String?
   rumahSakit        RumahSakit         @relation(fields: [rumahSakitId], references: [id])
@@ -139,6 +140,7 @@ model Permintaan {
 
   @@index([status])
   @@index([createdAt])
+  @@index([urgent, createdAt])
 }
 
 /// DETAIL: satu baris per golongan darah yang diminta (A+ x2, O- x1, ...)

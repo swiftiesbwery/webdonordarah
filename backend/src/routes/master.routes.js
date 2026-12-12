@@ -2,6 +2,7 @@
 import { Router } from 'express'
 import { prisma } from '../lib/prisma.js'
 import { stokPerGolongan } from '../services/stokService.js'
+import { peringatanUrgent } from '../services/permintaanService.js'
 
 const router = Router()
 
@@ -22,6 +23,15 @@ router.get('/stok/ringkasan', async (req, res) => {
     diperbaruiPada: new Date(),
     total: stok.reduce((t, g) => t + g.stok, 0),
     golongan: stok,
+  })
+})
+
+// GET /api/stok/dibutuhkan -> golongan yang dibutuhkan segera (untuk ajakan donor di halaman publik, tanpa login).
+// Sengaja hanya berisi golongan, tingkat, dan jumlah kekurangan: tanpa kode permintaan atau data pemohon.
+router.get('/stok/dibutuhkan', async (req, res) => {
+  const { peringatan } = await peringatanUrgent()
+  res.json({
+    golongan: peringatan.map((p) => ({ golongan: p.golongan, tingkat: p.tingkat, kekurangan: p.kekurangan })),
   })
 })
 
